@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="AutoKeyboardMacro.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:AutoKeyboardMacro"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:AutoKeyboardMacro.Models"
+    xmlns:viewmodels="using:AutoKeyboardMacro.ViewModels"
+    d:DataContext="{d:DesignInstance Type=viewmodels:MainPageViewModel}"
+    mc:Ignorable="d">
+
+    <StackPanel Margin="20" Spacing="16">
+
+
+
+        <Button Command="{x:Bind ViewModel.DetectKeyboardsCommand}" Content="Detectar Teclados" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock
+                    Margin="0,0,0,10"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    Text="Teclados" />
+
+                <ListView
+                    Grid.Column="0"
+                    ItemsSource="{x:Bind ViewModel.Keyboards, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedKeyboard, Mode=TwoWay}">
+
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:KeyboardDevice">
+
+                            <StackPanel Spacing="4">
+
+                                <TextBlock FontSize="16" Text="{x:Bind Name}" />
+
+                            </StackPanel>
+
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+
+                </ListView>
+            </StackPanel>
+
+            <!--  Panel de detalle  -->
+            <StackPanel Grid.Column="1">
+                <TextBlock
+                    Margin="0,0,0,10"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    Text="Detalles" />
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="3"
+                    Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}">
+                    <TextBlock FontWeight="SemiBold" Text="Nombre: " />
+                    <TextBlock Text="{x:Bind ViewModel.SelectedKeyboard.Name, Mode=OneWay}" />
+                </StackPanel>
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="3"
+                    Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}">
+                    <TextBlock FontWeight="SemiBold" Text="Fabricante: " />
+                    <TextBlock Text="{x:Bind ViewModel.SelectedKeyboard.Manufacturer, Mode=OneWay}" Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}" />
+                </StackPanel>
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="3"
+                    Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}">
+
+                    <TextBlock FontWeight="SemiBold" Text="Dispositivo ID: " />
+                    <TextBlock Text="{x:Bind ViewModel.SelectedKeyboard.DeviceId, Mode=OneWay}" Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}" />
+
+                </StackPanel>
+
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="3"
+                    Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}">
+                    <TextBlock
+                        Margin="0,0,0,10"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="Macros" />
+
+                    <ListBox ItemsSource="{x:Bind ViewModel.macros}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Macro">
+                                <StackPanel Orientation="Vertical" Spacing="4">
+                                    <TextBlock FontSize="16" Text="{x:Bind Key}" />
+                                    <TextBlock FontSize="16" Text="{x:Bind Value}" />
+                                    <TextBlock FontSize="16" Text="{x:Bind ActionType}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                </StackPanel>
+
+
+            </StackPanel>
+        </Grid>
+
+
+    </StackPanel>
+</Page>
