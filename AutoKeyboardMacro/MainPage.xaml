@@ -75,36 +75,36 @@
 
                 <StackPanel
                     Orientation="Horizontal"
-                    Spacing="3"
+                    Spacing="4"
                     Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}">
 
                     <TextBlock FontWeight="SemiBold" Text="Dispositivo ID: " />
-                    <TextBlock Text="{x:Bind ViewModel.SelectedKeyboard.DeviceId, Mode=OneWay}" Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}" />
+
+
 
                 </StackPanel>
 
 
                 <StackPanel
-                    Orientation="Horizontal"
+                    Orientation="Vertical"
                     Spacing="3"
                     Visibility="{x:Bind ViewModel.KeyboardDetailsVisibility, Mode=OneWay}">
                     <TextBlock
                         Margin="0,0,0,10"
                         FontSize="20"
                         FontWeight="SemiBold"
+                        Text="{x:Bind ViewModel.LastKeyPressed, Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,0,0,10"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind ViewModel.ActiveKeyboardName, Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,0,0,10"
+                        FontSize="20"
+                        FontWeight="SemiBold"
                         Text="Macros" />
-
-                    <ListBox ItemsSource="{x:Bind ViewModel.macros}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:Macro">
-                                <StackPanel Orientation="Vertical" Spacing="4">
-                                    <TextBlock FontSize="16" Text="{x:Bind Key}" />
-                                    <TextBlock FontSize="16" Text="{x:Bind Value}" />
-                                    <TextBlock FontSize="16" Text="{x:Bind ActionType}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <Button Content="Agregar macro" />
 
                 </StackPanel>
 

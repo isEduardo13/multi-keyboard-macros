@@ -1,0 +1,4 @@
+﻿[*.cs]
+
+# IDE0021: Usar cuerpo del bloque para el constructor
+dotnet_diagnostic.IDE0021.severity = none

@@ -164,35 +164,35 @@ namespace AutoKeyboardMacro.Interop
             };
         }
 
-        public static string FormatDeviceName(string devicePath)
-        {
-            // 1. Intentar extraer el VID y PID si es un dispositivo USB real
-            var parsed = ExtractVidPid(devicePath);
+            public static string FormatDeviceName(string devicePath)
+            {
+                // 1. Intentar extraer el VID y PID si es un dispositivo USB real
+                var parsed = ExtractVidPid(devicePath);
 
-            if (parsed is not null)
-            {
-                // Si encuentras el VID, puedes usar también tu función GetVendorName
-                string vendorName = GetVendorName(parsed.Value.vid);
-                return $"{vendorName} (PID: {parsed.Value.pid})";
-            }
+                if (parsed is not null)
+                {
+                    // Si encuentras el VID, puedes usar también tu función GetVendorName
+                    string vendorName = GetVendorName(parsed.Value.vid);
+                    return $"{vendorName} (PID: {parsed.Value.pid})";
+                }
 
-            // 2. Si no tiene VID/PID, manejar los dispositivos virtuales/sintéticos de Windows
-            if (devicePath.Contains("Microsoft Keyboard RID", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Teclado Estándar de Windows (Sintético)";
-            }
-            if (devicePath.Contains("Microsoft Mouse RID", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Mouse Estándar de Windows (Sintético)";
-            }
-            if (devicePath.StartsWith(@"\\?\Root#", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Dispositivo Virtual del Sistema";
-            }
+                // 2. Si no tiene VID/PID, manejar los dispositivos virtuales/sintéticos de Windows
+                if (devicePath.Contains("Microsoft Keyboard RID", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "Teclado Estándar de Windows (Sintético)";
+                }
+                if (devicePath.Contains("Microsoft Mouse RID", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "Mouse Estándar de Windows (Sintético)";
+                }
+                if (devicePath.StartsWith(@"\\?\Root#", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "Dispositivo Virtual del Sistema";
+                }
 
-            // 3. Si de plano es otra cosa rara, limpiar los caracteres de control \\?\ para que sea más legible
-            return devicePath.Replace(@"\\?\", "");
-        }
+                // 3. Si de plano es otra cosa rara, limpiar los caracteres de control \\?\ para que sea más legible
+                return devicePath.Replace(@"\\?\", "");
+            }
         public static bool IsRealKeyboard(nint hDevice)
         {
             var info = RawInputNative.GetDeviceInfo(hDevice);

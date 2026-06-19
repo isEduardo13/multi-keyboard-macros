@@ -1,8 +1,9 @@
-﻿using AutoKeyboardMacro.Models;
+﻿using AutoKeyboardMacro.Interop;
+using AutoKeyboardMacro.Models;
+using AutoKeyboardMacro.utils;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using AutoKeyboardMacro.Interop;
 
 namespace AutoKeyboardMacro.Services
 {
@@ -19,13 +20,19 @@ namespace AutoKeyboardMacro.Services
     .Where(d => RawInputNative.IsRealKeyboard(d.hDevice))
     .Select(d =>
     {
-        var name = RawInputNative.GetDeviceName(d.hDevice);
+        var rawName = RawInputNative.GetDeviceName(d.hDevice);
+
+        var info = DeviceNameFormatter.ParseDevice(rawName);
 
         return new KeyboardDevice
         {
-            Name = RawInputNative.FormatDeviceName(name),
-            Manufacturer = "Unknown",
-            DeviceId = d.hDevice.ToString(),
+            Name = info.FriendlyName,
+            Manufacturer = info.Vendor,
+            Vid = info.Vid,
+            Pid = info.Pid,
+
+            DeviceId = rawName,
+            DeviceHandle = d.hDevice
         };
     })
     .ToList();

@@ -6,18 +6,17 @@ namespace AutoKeyboardMacro.Models
 {
     public class Macro
     {
-        public string Key { get; set; } = "";
-        public string ActionType { get; set; } = "";
-        public string Value { get; set; } = "";
+        public Guid Id { get; set; } = Guid.NewGuid();
 
-        public Macro() { }
-        
+        public string DeviceId { get; set; } = string.Empty;
 
-        public Macro(string key, string actionType, string value){
-            this.Key = key;
-            this.ActionType = actionType;
-            this.Value = value;
-        }
+        public ushort KeyCode { get; set; }
+
+        public string ActionType { get; set; } = string.Empty;
+
+        public string Value { get; set; } = string.Empty;
+
+          
 
     }
 
