@@ -18,7 +18,7 @@ namespace AutoKeyboardMacro.Interop
 
         private nint _hwnd;
         private nint _oldWndProc;
-        private WndProcDelegate _newWndProc;
+        private WndProcDelegate ?_newWndProc;
 
         public event Action<nint, ushort>? KeyPressedFromDevice;
 
@@ -142,45 +142,37 @@ namespace AutoKeyboardMacro.Interop
         private void ProcessRawInput(nint hRawInput)
         {
             uint size = 0;
+            GetRawInputData(hRawInput, RID_INPUT, nint.Zero, ref size, (uint)Marshal.SizeOf<RAWINPUTHEADER>());
 
-            GetRawInputData(
-                hRawInput,
-                RID_INPUT,
-                0,
-                ref size,
-                (uint)Marshal.SizeOf<RAWINPUTHEADER>());
+            if (size == 0) return;
 
             nint buffer = Marshal.AllocHGlobal((int)size);
-
             try
             {
-                GetRawInputData(
-                    hRawInput,
-                    RID_INPUT,
-                    buffer,
-                    ref size,
-                    (uint)Marshal.SizeOf<RAWINPUTHEADER>());
+                if (GetRawInputData(hRawInput, RID_INPUT, buffer, ref size, (uint)Marshal.SizeOf<RAWINPUTHEADER>()) == uint.MaxValue)
+                    return;
 
-                var header =
-                    Marshal.PtrToStructure<RAWINPUTHEADER>(buffer);
-
+                var header = Marshal.PtrToStructure<RAWINPUTHEADER>(buffer);
                 const uint RIM_TYPEKEYBOARD = 1;
 
                 if (header.dwType != RIM_TYPEKEYBOARD)
                     return;
 
-                nint keyboardPtr =
-                    buffer + Marshal.SizeOf<RAWINPUTHEADER>();
+                nint keyboardPtr = buffer + Marshal.SizeOf<RAWINPUTHEADER>();
+                var keyboard = Marshal.PtrToStructure<RAWKEYBOARD>(keyboardPtr);
 
-                var keyboard =
-                    Marshal.PtrToStructure<RAWKEYBOARD>(keyboardPtr);
+              
+                const uint WM_SYSKEYDOWN = 0x0104;
+                bool isKeyDown = keyboard.Message == WM_KEYDOWN || keyboard.Message == WM_SYSKEYDOWN;
 
-                if (keyboard.Message != WM_KEYDOWN)
-                    return;
+              
+                bool isKeyReleased = (keyboard.Flags & 1) == 1;
 
-                KeyPressedFromDevice?.Invoke(
-                    header.hDevice,
-                    keyboard.VKey);
+                if (isKeyDown && !isKeyReleased)
+                {
+                   
+                    KeyPressedFromDevice?.Invoke(header.hDevice, keyboard.VKey);
+                }
             }
             finally
             {

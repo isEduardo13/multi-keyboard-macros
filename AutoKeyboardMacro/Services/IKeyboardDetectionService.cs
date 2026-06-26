@@ -7,6 +7,9 @@ namespace AutoKeyboardMacro.Services
 {
     public interface IKeyboardDetectionService
     {
-        Task<List<KeyboardDevice>> GetKeyboardsAsync();
+        List<KeyboardDevice> GetConnectedKeyboards();
+
+        void UpdateHandleCache(IEnumerable<KeyboardDevice> keyboards);
+        KeyboardDevice? GetKeyboardByHandle(nint handle);
     }
 }

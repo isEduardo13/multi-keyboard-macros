@@ -17,7 +17,7 @@ namespace AutoKeyboardMacro
     {
         
 
-        public MainPageViewModel ViewModel { get; } =
+        public MainPageViewModel ViewModel { get; private set; } =
         App.Services.GetRequiredService<MainPageViewModel>();
 
 
@@ -27,17 +27,18 @@ namespace AutoKeyboardMacro
 
             DataContext = ViewModel;
 
+            this.NavigationCacheMode= NavigationCacheMode.Required;
+
+            var router = App.Services.GetRequiredService<RawInputKeyboardRouter>();
+            _ = ViewModel.InitializeAsync(router);
 
         }
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
 
-            if (e.Parameter is RawInputKeyboardRouter router)
-            {
-                ViewModel.Initialize(router);
-            }
         }
+     
 
 
     }

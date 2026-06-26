@@ -1,10 +1,20 @@
 {
+
   "profiles": {
+
     "AutoKeyboardMacro (Package)": {
+
       "commandName": "MsixPackage"
+
     },
+
     "AutoKeyboardMacro (Unpackaged)": {
+
       "commandName": "Project"
+
     }
+
   }
-}
+
+} 
+

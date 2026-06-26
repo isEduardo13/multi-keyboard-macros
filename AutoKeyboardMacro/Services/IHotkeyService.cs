@@ -5,14 +5,10 @@ using System.Text;
 
 namespace AutoKeyboardMacro.Services
 {
-    public interface IMacroService
+    public interface IHotkeyService
     {
-
-        void RegisterMacro(Macro macro);
+        void Register(HotkeyBinding binding);
 
         void Execute(string deviceId, ushort keyCode);
-
-
-        void ExecuteAction(Macro macro);
     }
 }

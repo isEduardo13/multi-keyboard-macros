@@ -1,7 +1,9 @@
+using AutoKeyboardMacro.Host;
 using AutoKeyboardMacro.Interop;
 using AutoKeyboardMacro.Models;
 using AutoKeyboardMacro.Services;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Windows.Devices.Enumeration;
@@ -20,22 +22,38 @@ namespace AutoKeyboardMacro
     public sealed partial class MainWindow : Window
     {
 
-        private RawInputKeyboardRouter _router = new();
         public MainWindow()
         {
 
 
             InitializeComponent();
-            _router.Attach(this);
+         
 
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
             AppWindow.SetIcon("Assets/AppIcon.ico");
-           
-            // Navigate the root frame to the main page on startup.
-            RootFrame.Navigate(typeof(MainPage), _router);
+           navView.SelectedItem = NavTeclados;
+          
+            RootFrame.Navigate(typeof(MainPage));
         }
-        
+        private void navView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+        {
+         
+            if (args.IsSettingsSelected)
+            {
+                RootFrame.Navigate(typeof(MainPage));
+                return;
+            }
+
+            var selectedItem = args.SelectedItemContainer as NavigationViewItem;
+            if (selectedItem != null)
+            {
+              
+                RootFrame.Navigate(typeof(MainPage));
+            }
+        }
+
+
     }
 }

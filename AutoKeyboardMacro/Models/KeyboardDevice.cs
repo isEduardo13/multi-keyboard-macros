@@ -1,37 +1,33 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AutoKeyboardMacro.Models
 {
     public class KeyboardDevice
     {
-        public String Name { get; set; } = string.Empty;
+        public Guid Id { get; set; } = Guid.NewGuid();
 
-        public String DeviceId { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
 
-        public String Manufacturer { get; set; } = string.Empty;
+        public string DeviceId { get; set; } = string.Empty;
+
+        public string Manufacturer { get; set; } = string.Empty;
 
         public string Vid { get; set; } = string.Empty;
 
         public string Pid { get; set; } = string.Empty;
 
-        public bool IsMacroKeyboard { get; set; }
+        public bool IsEnabled { get; set; } = true;
 
         public nint DeviceHandle { get; set; }
 
+        public List<Profile> Profiles { get; set; } = [];
 
-        public KeyboardDevice(string name, string deviceId, string manufacturer,bool isMacroKeyboard, nint deviceHandle, string vid, string pid) { 
-            this.Name = name;
-            this.Manufacturer = manufacturer;
-            this.DeviceId = deviceId;
-            this.IsMacroKeyboard = isMacroKeyboard;
-            this.DeviceHandle = deviceHandle;
-            this.Vid = vid;
-            this.Pid = pid;
-         
-        
-        }
+        public ObservableCollection<HotkeyBinding>  Hotkeys { get; set; } = new();
+
 
         public KeyboardDevice()
         {

@@ -1,3 +1,7 @@
+using AutoKeyboardMacro.data;
+using AutoKeyboardMacro.Host;
+using AutoKeyboardMacro.Interop;
+using AutoKeyboardMacro.repository;
 using AutoKeyboardMacro.Services;
 using AutoKeyboardMacro.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,10 +54,26 @@ namespace AutoKeyboardMacro
             InitializeComponent();
 
             var services = new ServiceCollection();
+            services.AddSingleton<LiteDbContext>();
+            services.AddSingleton(provider =>
+            {
+                var context = provider.GetRequiredService<LiteDbContext>();
 
+                return context.Database;
+            });
+            services.AddSingleton<DatabaseInitializer>();
+
+            services.AddSingleton<IKeyboardRepository, KeyboardRepository>();
             services.AddSingleton<IKeyboardDetectionService, KeyboardDetectionService>();
-
+            services.AddSingleton<KeyboardService>();
+            services.AddSingleton<IHotkeyService, HotkeyService>();
+            services.AddSingleton<RawInputKeyboardRouter>();
+            services.AddSingleton<RuntimeService>();    
             services.AddTransient<MainPageViewModel>();
+            
+           
+            services.AddSingleton<AppRuntimeHost>();
+           
 
             Services = services.BuildServiceProvider();
         }
@@ -62,11 +82,24 @@ namespace AutoKeyboardMacro
         /// Invoked when the application is launched.
         /// </summary>
         /// <param name="args">Details about the launch request and process.</param>
-        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             Window = new MainWindow();
+            var initializer = Services.GetRequiredService<DatabaseInitializer>();
+            var sync = Services.GetRequiredService<KeyboardService>();
+            var runtime = Services.GetRequiredService<RuntimeService>();
+            var host = Services.GetRequiredService<AppRuntimeHost>();
+            
+
+            initializer.Initialize();
+            await sync.SyncAsync(); 
+            runtime.Start();
+            host.Start(Window);
+            
             DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+           
             Window.Activate();
+           
         }
     }
 }
