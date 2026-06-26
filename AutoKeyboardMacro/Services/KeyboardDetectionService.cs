@@ -13,7 +13,7 @@ namespace AutoKeyboardMacro.Services
       
         private readonly Dictionary<nint, KeyboardDevice> _handleMap = new();
 
-       
+
         public List<KeyboardDevice> GetConnectedKeyboards()
         {
             var devices = RawInputNative.GetDevices();
@@ -25,20 +25,23 @@ namespace AutoKeyboardMacro.Services
                     var rawName = RawInputNative.GetDeviceName(d.hDevice);
                     var info = DeviceNameFormatter.ParseDevice(rawName);
 
-                    return new KeyboardDevice
-                    {
-                        Name = info.FriendlyName,
-                        Manufacturer = info.Vendor,
-                        Vid = info.Vid,
-                        Pid = info.Pid,
-                        DeviceId = rawName,
-                        DeviceHandle = d.hDevice
-                    };
+                    return new { rawName, info, d.hDevice };
+                })
+              
+                .Where(d => d.rawName.Contains("MI_00", StringComparison.OrdinalIgnoreCase))
+                .Select(d => new KeyboardDevice
+                {
+                    Name = d.info.FriendlyName,
+                    Manufacturer = d.info.Vendor,
+                    Vid = d.info.Vid,
+                    Pid = d.info.Pid,
+                    DeviceId = d.rawName,
+                    DeviceHandle = d.hDevice
                 })
                 .ToList();
         }
 
-     
+
         public void UpdateHandleCache(IEnumerable<KeyboardDevice> keyboards)
         {
             _handleMap.Clear();
@@ -50,6 +53,22 @@ namespace AutoKeyboardMacro.Services
         {
             _handleMap.TryGetValue(handle, out var kb);
             return kb;
+        }
+
+        public void RebuildHandleCache(IEnumerable<KeyboardDevice> keyboards)
+        {
+            _handleMap.Clear();
+            foreach (var kb in keyboards)
+                _handleMap[kb.DeviceHandle] = kb;
+        }
+
+        public void AddToHandleCache(KeyboardDevice keyboard)
+        {
+            _handleMap[keyboard.DeviceHandle] = keyboard;
+        }
+        public KeyboardDevice? GetKeyboardByVidPid(string vid, string pid)
+        {
+            return _handleMap.Values.FirstOrDefault(k => k.Vid == vid && k.Pid == pid);
         }
     }
 

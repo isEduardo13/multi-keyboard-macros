@@ -22,7 +22,8 @@ namespace AutoKeyboardMacro.ViewModels
 
         private readonly RuntimeService _runtimeService;
         private readonly IHotkeyService _hotkeyService;
-        private readonly IKeyboardRepository _keyboardRepository;
+        private readonly KeyboardService _keyboardService;
+      
         public ObservableCollection<KeyboardDevice> Keyboards { get; } = [];
 
 
@@ -49,12 +50,14 @@ namespace AutoKeyboardMacro.ViewModels
         public MainPageViewModel(
              RuntimeService runtimeService,
              IHotkeyService hotkeyService,
-             IKeyboardRepository keyboardRepository
+             KeyboardService keyboardService
+                
            )
         {
             _runtimeService = runtimeService;
             _hotkeyService = hotkeyService;
-            _keyboardRepository = keyboardRepository;
+            _keyboardService = keyboardService;
+           
       
 
 
@@ -77,7 +80,7 @@ namespace AutoKeyboardMacro.ViewModels
 
         public async Task InitializeAsync(RawInputKeyboardRouter router)
         {
-            var saved = await _keyboardRepository.GetAllAsync();
+            var saved = await _keyboardService.GetAllAsync();
             foreach (var kb in saved)
                 Keyboards.Add(kb);
 
@@ -94,38 +97,42 @@ namespace AutoKeyboardMacro.ViewModels
             Debug.WriteLine("[ViewModel] Modo Escucha Activado. Presiona una tecla en el teclado deseado...");
 
         }
-        private async void AlPresionarTeclaEnSistema(nint hDevice, ushort vKey,
-                                               string keyName, KeyboardDevice? keyboardInfo)
+        private void AlPresionarTeclaEnSistema(nint hDevice, ushort vKey,
+                                         string keyName, KeyboardDevice? keyboardInfo)
         {
             App.DispatcherQueue.TryEnqueue(async () =>
             {
                 LastKeyPressed = keyName;
-                if (keyboardInfo == null) return;
+                if (keyboardInfo == null)
+                {
+                    await _keyboardService.SyncAsync();
+                    return;
+                }
 
                 LastKeyboardPressed = keyboardInfo.Name;
 
-                
+               
+                if (!IsListeningModeActive) return;
+
+                IsListeningModeActive = false;
+
+              
                 var existing = Keyboards.FirstOrDefault(k =>
                     k.Vid == keyboardInfo.Vid && k.Pid == keyboardInfo.Pid);
 
                 if (existing == null)
                 {
-                   
-                    keyboardInfo.Id = Guid.NewGuid();
-                    await _keyboardRepository.SaveAsync(keyboardInfo);
-                    Keyboards.Add(keyboardInfo);
-                    existing = keyboardInfo;
-
-                    Debug.WriteLine($"[ViewModel] Teclado nuevo: {keyboardInfo.Name}");
+                  
+                    var registered = await _keyboardService.RegisterIfNewAsync(keyboardInfo);
+                    Keyboards.Add(registered);
+                    existing = registered;
                     OnPropertyChanged(nameof(NoMacrosVisibility));
                 }
 
-                if (IsListeningModeActive)
-                {
-                    IsListeningModeActive = false;
-                    SelectedKeyboard = existing;
-                    ActiveKeyboardName = existing.Name;
-                }
+                SelectedKeyboard = existing;
+                ActiveKeyboardName = existing.Name;
+                IsListeningModeActive = false;
+                OnPropertyChanged(nameof(IsListeningModeActive));
             });
         }
         [RelayCommand]
@@ -149,7 +156,7 @@ namespace AutoKeyboardMacro.ViewModels
             _hotkeyService.Register(nuevoMacro);
 
           
-            await _keyboardRepository.SaveAsync(SelectedKeyboard);
+            //await _keyboardRepository.SaveAsync(SelectedKeyboard);
 
           
             OnPropertyChanged(nameof(NoMacrosVisibility));

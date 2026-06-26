@@ -10,6 +10,11 @@ namespace AutoKeyboardMacro.Services
         List<KeyboardDevice> GetConnectedKeyboards();
 
         void UpdateHandleCache(IEnumerable<KeyboardDevice> keyboards);
+        void RebuildHandleCache(IEnumerable<KeyboardDevice> keyboards);
+
+        void AddToHandleCache(KeyboardDevice keyboard);
         KeyboardDevice? GetKeyboardByHandle(nint handle);
+
+        KeyboardDevice? GetKeyboardByVidPid(string vid, string pid);
     }
 }

@@ -44,9 +44,9 @@ namespace AutoKeyboardMacro.Services
             var keyboardInfo = _keyboardDetectionService.GetKeyboardByHandle(hDevice);
             string keyName = ((VirtualKey)vKey).ToString();
 
-            Debug.WriteLine($"[Runtime] Tecla detectada: {keyName} | Teclado: {keyboardInfo?.DeviceHandle.ToString() ?? "Desconocido"}");
+            Debug.WriteLine($"[Runtime] Tecla: {keyName} | hDevice: {hDevice} | Teclado: {keyboardInfo?.Name ?? "NULL - no en cache"}");
 
-            
+
             OnKeyPressed?.Invoke(hDevice, vKey, keyName, keyboardInfo);
 
             
